@@ -204,8 +204,8 @@ async function fetchCollectionProducts(handle) {
                 }
               }
             }
-            collections(first: 5) {
-              edges { node { title handle } }
+            collections(first: 10) {
+              edges { node { title handle description } }
             }
           }
         }

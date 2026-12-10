@@ -6,6 +6,12 @@ var eveningObserver = new IntersectionObserver(function(entries) {
   });
 }, { threshold: 0.1 });
 
+// Used when the Shopify collection has no description of its own
+var SECTION_DESCRIPTIONS = {
+  'satin-mini': 'Ring handles and beaded fringe. Just enough for lipstick, keys and a card.',
+  'night-safari': 'Bold upholstery fabrics and swishy chainette fringe. Room for your phone, keys and a lipstick.'
+};
+
 function slugToTitle(slug) {
   return slug.split('-').map(function(w) {
     return w.charAt(0).toUpperCase() + w.slice(1);
@@ -65,41 +71,57 @@ async function loadEveningBags() {
       return;
     }
 
-    // Group by silhouette: tag, preserving order
+    // Group into sections, preserving order. A product's section comes from:
+    // 1. a "silhouette:" tag, 2. a collection titled "silhouette:...",
+    // 3. any other collection it's in (e.g. "The Wild Ones"), besides Evening Bags itself.
     var groups = {};
     var groupOrder = [];
 
     products.forEach(function(p) {
-      var tags = p.tags || [];
-      var silTag = tags.find(function(t) { return t.startsWith('silhouette:'); });
-      if (!silTag) {
-        var silCol = p.collections.edges.find(function(e) { return e.node.title.startsWith('silhouette:'); });
-        if (silCol) silTag = silCol.node.title;
+      var cols = p.collections.edges.map(function(e) { return e.node; });
+      var key, title, desc = '';
+      var silTag = (p.tags || []).find(function(t) { return t.startsWith('silhouette:'); });
+      var silCol = cols.find(function(c) { return c.title.startsWith('silhouette:'); });
+      var sectionCol = cols.find(function(c) {
+        return c.handle !== 'evening-bags' && !c.title.startsWith('silhouette:');
+      });
+
+      if (silTag || silCol) {
+        key = (silTag || silCol.title).replace('silhouette:', '').trim();
+        title = 'The ' + slugToTitle(key);
+        if (silCol) desc = silCol.description || '';
+      } else if (sectionCol) {
+        key = sectionCol.handle;
+        title = sectionCol.title;
+        desc = sectionCol.description || '';
+      } else {
+        key = 'other';
+        title = 'Evening Bags';
       }
-      var sil = silTag ? silTag.replace('silhouette:', '').trim() : 'other';
-      if (!groups[sil]) {
-        groups[sil] = [];
-        groupOrder.push(sil);
+
+      if (!groups[key]) {
+        groups[key] = { title: title, desc: desc || SECTION_DESCRIPTIONS[key] || '', products: [] };
+        groupOrder.push(key);
       }
-      groups[sil].push(p);
+      groups[key].products.push(p);
     });
 
     container.innerHTML = '';
 
-    groupOrder.forEach(function(sil, idx) {
-      var groupProducts = groups[sil];
-      var title = sil === 'other' ? 'Evening Bags' : 'The ' + slugToTitle(sil);
+    groupOrder.forEach(function(key, idx) {
+      var group = groups[key];
+      var groupProducts = group.products;
       var isNewest = idx === 0;
 
       var section = document.createElement('section');
       section.className = 'evening-silhouette-section';
-      section.id = 'silhouette-' + sil;
+      section.id = 'silhouette-' + key;
 
       var headerHtml =
         '<div class="evening-section-header">' +
         (isNewest ? '<span class="evening-new-badge">*New</span>' : '') +
-        '<h2 class="evening-section-title">' + title + '</h2>' +
-        '<span class="evening-section-desc">Ring handles and beaded fringe. Just enough for lipstick, keys and a card.</span>' +
+        '<h2 class="evening-section-title">' + group.title + '</h2>' +
+        (group.desc ? '<span class="evening-section-desc">' + group.desc + '</span>' : '') +
         '</div>';
 
       var gridHtml = '<div class="evening-product-grid">';
