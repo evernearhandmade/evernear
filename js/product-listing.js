@@ -362,9 +362,8 @@ async function loadProducts() {
 
   // Render all sections
   Object.keys(sectionProducts).forEach(function(sectionId) {
-    var gridClass = (sectionId === 'essentials') ? 'product-grid-4' : 'product-grid';
     if (sectionProducts[sectionId].length > 0) {
-      renderCollectionGrid(sectionId, sectionProducts[sectionId], gridClass);
+      renderCollectionGrid(sectionId, sectionProducts[sectionId], 'product-grid');
     }
   });
 
