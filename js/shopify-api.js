@@ -185,7 +185,7 @@ async function fetchCollectionProducts(handle) {
       products(first: 50) {
         edges {
           node {
-            id title handle availableForSale
+            id title handle availableForSale createdAt
             descriptionHtml
             tags
             priceRange {

@@ -51,7 +51,7 @@ async function loadHomepageProducts() {
       PRODUCT_DATA[p.handle] = normalized;
 
       var isEvening = normalized.collections.some(function(c) {
-        return c.handle === 'evening-bags';
+        return EVENING_COLLECTIONS.indexOf(c.handle) >= 0;
       });
       var lineLabel = isEvening ? 'Evening Bags' : 'Cosmetic Bags';
       var lineColor = isEvening ? '#5A2A4A' : '#4B4B4B';

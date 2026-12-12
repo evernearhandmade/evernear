@@ -9,7 +9,8 @@ var eveningObserver = new IntersectionObserver(function(entries) {
 // Used when the Shopify collection has no description of its own
 var SECTION_DESCRIPTIONS = {
   'satin-mini': 'Ring handles and beaded fringe. Just enough for lipstick, keys and a card.',
-  'night-safari': 'Bold upholstery fabrics and swishy chainette fringe. Room for your phone, keys and a lipstick.'
+  'night-safari': 'Bold upholstery fabrics and swishy chainette fringe. Room for your phone, keys and a lipstick.',
+  'the-vintage-edit': 'Velvet, lace and tapestry cut from limited designer fabrics. Each one is one of a kind.'
 };
 
 function slugToTitle(slug) {
@@ -64,7 +65,16 @@ async function loadEveningBags() {
   if (!container) return;
 
   try {
-    var products = await fetchCollectionProducts('evening-bags');
+    var lists = await Promise.all(EVENING_COLLECTIONS.map(function(h) {
+      return fetchCollectionProducts(h).catch(function() { return []; });
+    }));
+    var seen = {};
+    var products = [];
+    lists.forEach(function(list) {
+      list.forEach(function(p) {
+        if (!seen[p.handle]) { seen[p.handle] = true; products.push(p); }
+      });
+    });
 
     if (products.length === 0) {
       container.innerHTML = '';
@@ -104,6 +114,12 @@ async function loadEveningBags() {
         groupOrder.push(key);
       }
       groups[key].products.push(p);
+      if (!groups[key].newest || p.createdAt > groups[key].newest) groups[key].newest = p.createdAt;
+    });
+
+    // Section with the most recently added bag goes first (and gets *New)
+    groupOrder.sort(function(a, b) {
+      return (groups[b].newest || '').localeCompare(groups[a].newest || '');
     });
 
     container.innerHTML = '';
