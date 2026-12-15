@@ -9,4 +9,4 @@ const SHOPIFY_CONFIG = {
 // Shopify collections whose bags appear on the Evening Bags page.
 // A bag in "Evening Bags" shows up automatically; list any other evening
 // collection here if its bags aren't also added to "Evening Bags".
-const EVENING_COLLECTIONS = ['evening-bags', 'the-vintage-edit'];
+const EVENING_COLLECTIONS = ['evening-bags', 'the-vintage-edit', 'satin-midi'];

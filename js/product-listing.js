@@ -7,6 +7,7 @@ var PRODUCT_DATA = {};
 
 // Map collection handles to section element IDs and grid classes
 var COLLECTION_MAP = {
+  'the-stripe-collection':    { sectionId: 'stripe', gridClass: 'product-grid' },
   'the-scrunchie-collection': { sectionId: 'scrunchie', gridClass: 'product-grid' },
   'scrunchie-collection':     { sectionId: 'scrunchie', gridClass: 'product-grid' },
   'scrunchie':                { sectionId: 'scrunchie', gridClass: 'product-grid' },
