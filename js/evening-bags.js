@@ -154,9 +154,11 @@ async function loadEveningBags() {
         var imgInner = imgUrl
           ? '<img src="' + imgUrl + '" alt="' + imgAlt.replace(/"/g, '&quot;') + '" loading="lazy">'
           : '';
-        var badgeHtml = isOneOfOne
-          ? '<span class="one-of-one-badge">One of One</span>'
-          : '';
+        var badgeHtml = !p.availableForSale
+          ? '<span class="sold-out-badge">Sold out</span>'
+          : isOneOfOne
+            ? '<span class="one-of-one-badge">One of One</span>'
+            : '';
 
         gridHtml +=
           '<a href="#" class="evening-product-card fade-in" data-handle="' + p.handle + '">' +

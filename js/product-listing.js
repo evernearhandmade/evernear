@@ -189,23 +189,9 @@ function normalizeApiProduct(node) {
 function findStaticMatch(handle, title) {
   if (typeof PRODUCTS === 'undefined') return null;
 
-  // Direct handle match
-  if (PRODUCTS[handle]) return PRODUCTS[handle];
-
-  // Try common handle variations
-  var titleLower = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-  if (PRODUCTS[titleLower]) return PRODUCTS[titleLower];
-
-  // Search by name match
-  var keys = Object.keys(PRODUCTS);
-  for (var i = 0; i < keys.length; i++) {
-    var p = PRODUCTS[keys[i]];
-    if (p.name.toLowerCase() === title.toLowerCase()) return p;
-    // Also match partial (e.g., "Bluebell" matches "Bluebell" in garden collection)
-    if (title.toLowerCase().indexOf(p.name.toLowerCase()) === 0 && p.name.length > 3) return p;
-  }
-
-  return null;
+  // Exact handle match only. Matching by title borrowed the wrong product's
+  // price, sizes and dimensions (e.g. "Ivory Dot Scrunchie" got the Ivory Dot bag's).
+  return PRODUCTS[handle] || null;
 }
 
 // Convert a static PRODUCTS entry into normalized format

@@ -38,7 +38,10 @@ async function loadHomepageProducts() {
   if (!grid) return;
 
   try {
-    var products = await fetchNewestProducts(6);
+    // Skip sold-out bags so the row only features things people can buy
+    var products = (await fetchNewestProducts(16)).filter(function(p) {
+      return p.availableForSale;
+    }).slice(0, 6);
     if (products.length === 0) {
       grid.closest('.newest-section').style.display = 'none';
       return;

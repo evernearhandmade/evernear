@@ -212,6 +212,9 @@ function openProduct(handle) {
       };
       sizesEl.appendChild(btn);
     });
+  } else {
+    // One-size product (e.g. scrunchies): no size options to pick
+    if (sizeLabelEl) sizeLabelEl.style.display = 'none';
   }
 
   // Show/hide custom text input
